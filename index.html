@@ -495,6 +495,36 @@ body{font-family:"PingFang SC","Microsoft YaHei",sans-serif;background:#f5f4f0;c
 .ot-popup .ot-pop-row{display:flex;align-items:center;gap:6px;padding:3px 0;font-size:11px;color:#888}
 .ot-popup .ot-pop-row .ot-pop-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
 .ot-popup .ot-pop-row .ot-pop-del{font-size:10px;color:#e88;cursor:pointer;background:none;border:none;padding:1px 4px;margin-left:auto}
+/* ── 往年调休档案 ── */
+.ot-arch{margin-top:12px;padding-top:10px;border-top:1px solid #efece6;max-width:900px;margin-left:auto;margin-right:auto}
+.ot-arch-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.ot-arch-hdr span{font-size:12px;font-weight:600;color:#5f5e5a}
+.ot-arch-list{display:flex;flex-direction:column;gap:6px}
+.ot-arch-item{border:1px solid #e8e7e3;border-radius:8px;background:#faf9f6;overflow:hidden}
+.ot-arch-sum{display:flex;align-items:center;gap:8px;padding:8px 10px;cursor:pointer;flex-wrap:wrap}
+.ot-arch-sum:hover{background:#f4f2ed}
+.ot-arch-yr{font-size:13px;font-weight:700;color:#2c2c2a;min-width:52px}
+.ot-arch-nums{display:flex;gap:10px;flex-wrap:wrap;font-size:11px;color:#888}
+.ot-arch-nums b{font-weight:700}
+.ot-arch-nums .c-orange b{color:#BA7517}
+.ot-arch-nums .c-green b{color:#0F6E56}
+.ot-arch-nums .c-purple b{color:#534AB7}
+.ot-arch-toggle{margin-left:auto;font-size:11px;color:#888}
+.ot-arch-detail{display:none;padding:8px 10px;border-top:1px solid #eae8e2;background:#fff}
+.ot-arch-item.open .ot-arch-detail{display:block}
+.ot-arch-sub{font-size:11px;font-weight:600;color:#5f5e5a;margin:4px 0}
+.ot-arch-row{display:flex;align-items:center;gap:6px;font-size:11px;color:#666;padding:3px 0;border-bottom:1px dashed #f0efe9}
+.ot-arch-row .ot-pop-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.ot-arch-row .ot-pop-del{font-size:10px;color:#e88;cursor:pointer;background:none;border:none;padding:1px 4px;margin-left:auto}
+.ot-arch-acts{display:flex;gap:6px;margin-top:8px}
+.ot-arch-acts button{font-size:11px;padding:4px 10px;border-radius:6px;border:1px solid #e0ded8;background:#faf9f6;cursor:pointer;font-family:inherit;color:#555}
+.ot-arch-acts button:hover{background:#f0eee8}
+.ot-arch-empty{font-size:11px;color:#aaa;padding:4px 0}
+@media (max-width: 600px){
+  .ot-arch-sum{gap:6px;padding:8px}
+  .ot-arch-nums{gap:6px;font-size:10px}
+  .ot-arch-yr{min-width:46px}
+}
 </style>
 </head>
 <body>
@@ -629,10 +659,11 @@ body{font-family:"PingFang SC","Microsoft YaHei",sans-serif;background:#f5f4f0;c
       </div>
     </div>
     <div class="ot-stats">
-      <div class="ot-stat c-orange"><div class="ot-num" id="ot-total">0</div><div class="ot-lbl">累计加班（小时）</div></div>
-      <div class="ot-stat c-green"><div class="ot-num" id="ot-used">0</div><div class="ot-lbl">已使用调休（小时）</div></div>
-      <div class="ot-stat c-purple"><div class="ot-num" id="ot-avail">0</div><div class="ot-lbl">可用调休（小时）</div></div>
+      <div class="ot-stat c-orange"><div class="ot-num" id="ot-total">0</div><div class="ot-lbl" id="ot-total-lbl">本年累计加班（小时）</div></div>
+      <div class="ot-stat c-green"><div class="ot-num" id="ot-used">0</div><div class="ot-lbl" id="ot-used-lbl">本年已使用调休（小时）</div></div>
+      <div class="ot-stat c-purple"><div class="ot-num" id="ot-avail">0</div><div class="ot-lbl" id="ot-avail-lbl">本年可用调休（小时）</div></div>
     </div>
+    <div style="font-size:10px;color:#aaa;text-align:center;margin:-2px 0 2px" id="ot-year-tip">每年 1 月 1 日清零，往年结余不结转</div>
     <div class="ot-cal">
       <div class="ot-cal-hdr">
         <button class="ot-cal-nav" onclick="otCalShift(-1)">◀</button>
@@ -642,6 +673,13 @@ body{font-family:"PingFang SC","Microsoft YaHei",sans-serif;background:#f5f4f0;c
       <div class="ot-cal-grid" id="ot-cal-grid">
         <div class="ot-cal-wd">日</div><div class="ot-cal-wd">一</div><div class="ot-cal-wd">二</div><div class="ot-cal-wd">三</div><div class="ot-cal-wd">四</div><div class="ot-cal-wd">五</div><div class="ot-cal-wd">六</div>
       </div>
+    </div>
+    <div class="ot-arch">
+      <div class="ot-arch-hdr">
+        <span>📁 往年调休档案</span>
+        <button class="btn btn-outline" style="font-size:11px;padding:4px 10px" onclick="openOtArchYear()">＋ 新建年份</button>
+      </div>
+      <div class="ot-arch-list" id="ot-arch-list"></div>
     </div>
     <div class="ot-popup" id="ot-popup"></div>
   </div>
@@ -810,6 +848,21 @@ body{font-family:"PingFang SC","Microsoft YaHei",sans-serif;background:#f5f4f0;c
     <div class="mfoot">
       <button class="btn btn-ghost" onclick="closeTxAdd()">取消</button>
       <button class="btn btn-primary" onclick="saveTxAdd()">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ 往年调休档案：新建年份 模态框 ═══ -->
+<div class="modal-bg" id="ot-arch-year-modal" onclick="bgClose('ot-arch-year-modal')">
+  <div class="modal xs" onclick="event.stopPropagation()">
+    <div class="mhead"><h2>新建往年档案年份</h2><button class="mclose" onclick="closeOtArchYear()">×</button></div>
+    <div class="mbody">
+      <div class="frow full"><div class="fg"><label>年份（仅限往年）</label><input type="number" id="ot-arch-year-input" step="1" min="2000" placeholder="如 2025"></div></div>
+      <div style="font-size:11px;color:#aaa;margin-top:-4px">建好后可在该年份下补录加班 / 调休明细，年度汇总自动由明细相加得出。</div>
+    </div>
+    <div class="mfoot">
+      <button class="btn btn-ghost" onclick="closeOtArchYear()">取消</button>
+      <button class="btn btn-primary" onclick="saveOtArchYear()">新建</button>
     </div>
   </div>
 </div>
@@ -1090,7 +1143,7 @@ async function doRegister(){
 // ══════════════════════════════
 //  本地数据存储（localStorage）—— 按用户隔离键名
 // ══════════════════════════════
-let STORAGE_KEY_RECS, STORAGE_KEY_RULES, DETACHED_KEY, STUDENT_LIST_KEY, SALARY_KEY, SALARY_CFG_KEY, OT_KEY, TX_KEY, FEE_TIERS_KEY, CUSTOM_TYPES_KEY;
+let STORAGE_KEY_RECS, STORAGE_KEY_RULES, DETACHED_KEY, STUDENT_LIST_KEY, SALARY_KEY, SALARY_CFG_KEY, OT_KEY, TX_KEY, OT_ARCH_YEARS_KEY, FEE_TIERS_KEY, CUSTOM_TYPES_KEY;
 
 function setUserKeys(username){
   const p = "u_" + username + "_";
@@ -1102,6 +1155,7 @@ function setUserKeys(username){
   SALARY_CFG_KEY = p + "salary_cfg";
   OT_KEY = p + "overtime";
   TX_KEY = p + "txrest";
+  OT_ARCH_YEARS_KEY = p + "ot_arch_years";
   FEE_TIERS_KEY = p + "fee_tiers";
   CUSTOM_TYPES_KEY = p + "custom_types";
 }
@@ -1340,6 +1394,7 @@ async function pushToCloud(){
       salary_config: JSON.parse(localStorage.getItem(SALARY_CFG_KEY)||"{}"),
       overtime: getOvertimeList(),
       txrest: getTxList(),
+      ot_arch_years: getOtArchYears(),
       fee_tiers: loadFeeTiers(),
       custom_types: loadCustomTypes()
     };
@@ -1412,6 +1467,7 @@ async function loadFromCloud(){
     if(ud.salary_config && typeof ud.salary_config==="object"){ localStorage.setItem(SALARY_CFG_KEY,JSON.stringify(ud.salary_config)); }
     if(ud.overtime && Array.isArray(ud.overtime)){ localStorage.setItem(OT_KEY,JSON.stringify(ud.overtime)); }
     if(ud.txrest && Array.isArray(ud.txrest)){ localStorage.setItem(TX_KEY,JSON.stringify(ud.txrest)); }
+    if(ud.ot_arch_years && Array.isArray(ud.ot_arch_years)){ localStorage.setItem(OT_ARCH_YEARS_KEY,JSON.stringify(ud.ot_arch_years)); }
     if(ud.fee_tiers && Array.isArray(ud.fee_tiers)){ localStorage.setItem(FEE_TIERS_KEY,JSON.stringify(ud.fee_tiers)); }
     if(ud.custom_types && Array.isArray(ud.custom_types)){ localStorage.setItem(CUSTOM_TYPES_KEY,JSON.stringify(ud.custom_types)); }
   }
@@ -2164,36 +2220,57 @@ function getOvertimeList(){ try{ return JSON.parse(localStorage.getItem(OT_KEY)|
 function saveOvertimeList(arr){ localStorage.setItem(OT_KEY,JSON.stringify(arr)); _hasUnpushedChanges = true; localStorage.setItem("_cloud_state","dirty"); scheduleCloudSync(); }
 function getTxList(){ try{ return JSON.parse(localStorage.getItem(TX_KEY)||"[]"); }catch(e){ return []; } }
 function saveTxList(arr){ localStorage.setItem(TX_KEY,JSON.stringify(arr)); _hasUnpushedChanges = true; localStorage.setItem("_cloud_state","dirty"); scheduleCloudSync(); }
+function getOtArchYears(){ try{ const a=JSON.parse(localStorage.getItem(OT_ARCH_YEARS_KEY)||"[]"); return Array.isArray(a)?a:[]; }catch(e){ return []; } }
+function saveOtArchYears(arr){ localStorage.setItem(OT_ARCH_YEARS_KEY,JSON.stringify(arr)); _hasUnpushedChanges = true; localStorage.setItem("_cloud_state","dirty"); scheduleCloudSync(); }
+
+// 年度工具：按自然年分账，每年 1 月 1 日清零作废、不结转
+function otCurYear(){ return new Date().getFullYear(); }
+function otYearOf(r){ return parseInt(String(r.date||"").slice(0,4),10); }
+function otInYear(r,y){ return otYearOf(r)===y; }
+function otSum(arr){ return Math.round(arr.reduce((s,r)=>s+(+r.hours||0),0)*100)/100; }
+function otFmt(v){ const n=Math.round((+v||0)*10)/10; return n%1===0?String(n):n.toFixed(1); }
+function otYearOtTx(y){
+  const ot = getOvertimeList().filter(r=>otInYear(r,y));
+  const tx = getTxList().filter(r=>otInYear(r,y));
+  return {ot, tx, totalOt:otSum(ot), totalTx:otSum(tx), avail:Math.max(0,Math.round((otSum(ot)-otSum(tx))*100)/100)};
+}
+function otArchYears(){
+  const cur = otCurYear();
+  const set = new Set(getOtArchYears().map(Number).filter(y=>y<cur));
+  getOvertimeList().forEach(r=>{ const y=otYearOf(r); if(y && y<cur) set.add(y); });
+  getTxList().forEach(r=>{ const y=otYearOf(r); if(y && y<cur) set.add(y); });
+  return [...set].sort((a,b)=>b-a);
+}
 
 let _otCalYear = null, _otCalMonth = null;
 
-function otCalYear(){ if(!_otCalYear){ const d=new Date(); _otCalYear=d.getFullYear(); _otCalMonth=d.getMonth()+1; } return _otCalYear; }
+function otCalYear(){ if(!_otCalYear || _otCalYear!==otCurYear()){ const d=new Date(); _otCalYear=d.getFullYear(); _otCalMonth=d.getMonth()+1; } return _otCalYear; }
 function otCalMonth(){ return _otCalMonth; }
 
 function otCalShift(dir){
-  let y = otCalYear(), m = otCalMonth() + dir;
-  if(m < 1){ m = 12; y--; }
-  if(m > 12){ m = 1; y++; }
-  _otCalYear = y; _otCalMonth = m;
+  let m = otCalMonth() + dir;
+  if(m < 1 || m > 12) return; // 月历锁定当前自然年，往年记录归入「往年调休档案」
+  _otCalMonth = m;
   renderOtPanel();
 }
 
 function renderOtPanel(){
-  const ot = getOvertimeList();
-  const tx = getTxList();
-  const totalOt = ot.reduce((s,r)=>s+(+r.hours||0),0);
-  const totalTx = tx.reduce((s,r)=>s+(+r.hours||0),0);
-  const avail = Math.max(0, totalOt - totalTx);
+  const curY = otCurYear();
+  const {ot, tx, totalOt, totalTx, avail} = otYearOtTx(curY);
 
-  document.getElementById("ot-total").textContent = totalOt % 1 === 0 ? totalOt : totalOt.toFixed(1);
-  document.getElementById("ot-used").textContent = totalTx % 1 === 0 ? totalTx : totalTx.toFixed(1);
-  document.getElementById("ot-avail").textContent = avail % 1 === 0 ? avail : avail.toFixed(1);
+  document.getElementById("ot-total").textContent = otFmt(totalOt);
+  document.getElementById("ot-used").textContent = otFmt(totalTx);
+  document.getElementById("ot-avail").textContent = otFmt(avail);
+  document.getElementById("ot-total-lbl").textContent = curY+"年累计加班（小时）";
+  document.getElementById("ot-used-lbl").textContent = curY+"年已使用调休（小时）";
+  document.getElementById("ot-avail-lbl").textContent = curY+"年可用调休（小时）";
+  document.getElementById("ot-year-tip").textContent = curY+"年统计 · 每年 1 月 1 日清零，往年结余作废不结转";
 
   // 渲染月历
   const y = otCalYear(), m = otCalMonth();
   document.getElementById("ot-cal-month").textContent = y + "年" + m + "月";
 
-  // 聚合每天数据
+  // 聚合每天数据（仅当年）
   const agg = {};
   ot.forEach(r => { const d=r.date; if(!agg[d]) agg[d]={otH:0,txH:0,otNotes:[],txNotes:[]}; agg[d].otH+=r.hours||0; agg[d].otNotes.push({id:r.id,h:r.hours,note:r.note}); });
   tx.forEach(r => { const d=r.date; if(!agg[d]) agg[d]={otH:0,txH:0,otNotes:[],txNotes:[]}; agg[d].txH+=r.hours||0; agg[d].txNotes.push({id:r.id,h:r.hours,note:r.note}); });
@@ -2232,6 +2309,7 @@ function renderOtPanel(){
   }
   grid.appendChild(frag);
   closeOtPopup();
+  renderOtArchList();
 }
 
 function otDayClick(date, ev){
@@ -2294,8 +2372,20 @@ document.addEventListener("click", function(e){
   }
 });
 
-function openOtAdd(date){
-  document.getElementById("ot-date").value = date || new Date().toISOString().slice(0,10);
+function otTodayStr(){
+  const d = new Date();
+  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+}
+let _otAddArchYear = 0, _txAddArchYear = 0;
+
+function openOtAdd(date, archYear){
+  const y = archYear || otCurYear();
+  _otAddArchYear = archYear || 0;
+  const inp = document.getElementById("ot-date");
+  inp.min = y+"-01-01"; inp.max = y+"-12-31";
+  inp.value = date || (y===otCurYear() ? otTodayStr() : y+"-01-01");
+  document.getElementById("ot-add-modal").querySelector(".mhead h2").textContent =
+    "添加加班记录" + (_otAddArchYear ? "（"+y+"年档案）" : "");
   document.getElementById("ot-hours").value = "";
   document.getElementById("ot-note").value = "";
   document.getElementById("ot-add-modal").classList.add("open");
@@ -2307,7 +2397,9 @@ function saveOtAdd(){
   const date = document.getElementById("ot-date").value;
   const hours = parseFloat(document.getElementById("ot-hours").value);
   const note = document.getElementById("ot-note").value.trim();
+  const targetY = _otAddArchYear || otCurYear();
   if(!date){ alert("请选择日期"); return; }
+  if(otYearOf({date}) !== targetY){ alert("日期需落在 "+targetY+" 年内"); return; }
   if(!hours || hours <= 0){ alert("请输入有效的加班时长"); return; }
   const arr = getOvertimeList();
   arr.push({ id: Date.now().toString(), date, hours, note });
@@ -2323,12 +2415,18 @@ function delOt(id){
   renderOtPanel();
 }
 
-function openTxAdd(date){
-  const ot = getOvertimeList();
-  const tx = getTxList();
-  const avail = Math.max(0, ot.reduce((s,r)=>s+(+r.hours||0),0) - tx.reduce((s,r)=>s+(+r.hours||0),0));
-  document.getElementById("tx-avail-show").textContent = avail % 1 === 0 ? avail : avail.toFixed(1);
-  document.getElementById("tx-date").value = date || new Date().toISOString().slice(0,10);
+function openTxAdd(date, archYear){
+  const y = archYear || otCurYear();
+  _txAddArchYear = archYear || 0;
+  const avail = otYearOtTx(y).avail;
+  document.getElementById("tx-avail-tip").innerHTML = _txAddArchYear
+    ? y+'年当年结余：<b id="tx-avail-show">'+otFmt(avail)+'</b> 小时（往年档案只作历史记录，不限额）'
+    : y+'年可用调休：<b id="tx-avail-show">'+otFmt(avail)+'</b> 小时';
+  const inp = document.getElementById("tx-date");
+  inp.min = y+"-01-01"; inp.max = y+"-12-31";
+  inp.value = date || (y===otCurYear() ? otTodayStr() : y+"-01-01");
+  document.getElementById("tx-add-modal").querySelector(".mhead h2").textContent =
+    "使用调休" + (_txAddArchYear ? "（"+y+"年档案）" : "");
   document.getElementById("tx-hours").value = "";
   document.getElementById("tx-note").value = "";
   document.getElementById("tx-add-modal").classList.add("open");
@@ -2340,12 +2438,15 @@ function saveTxAdd(){
   const date = document.getElementById("tx-date").value;
   const hours = parseFloat(document.getElementById("tx-hours").value);
   const note = document.getElementById("tx-note").value.trim();
+  const targetY = _txAddArchYear || otCurYear();
   if(!date){ alert("请选择日期"); return; }
+  if(otYearOf({date}) !== targetY){ alert("日期需落在 "+targetY+" 年内"); return; }
   if(!hours || hours <= 0){ alert("请输入有效的调休时长"); return; }
-  const ot = getOvertimeList();
+  if(!_txAddArchYear){
+    const avail = otYearOtTx(targetY).avail;
+    if(hours > avail){ alert(`${targetY}年可用调休仅剩 ${otFmt(avail)} 小时，无法使用 ${otFmt(hours)} 小时`); return; }
+  }
   const tx = getTxList();
-  const avail = Math.max(0, ot.reduce((s,r)=>s+(+r.hours||0),0) - tx.reduce((s,r)=>s+(+r.hours||0),0));
-  if(hours > avail){ alert(`当前可用调休仅剩 ${avail} 小时，无法使用 ${hours} 小时`); return; }
   tx.push({ id: Date.now().toString(), date, hours, note });
   saveTxList(tx);
   closeTxAdd();
@@ -2357,6 +2458,82 @@ function delTx(id){
   if(!confirm("确认删除该调休记录？")) return;
   saveTxList(getTxList().filter(r=>r.id!==id));
   renderOtPanel();
+}
+
+// ── 往年调休档案 ──
+let _otArchOpen = new Set();
+
+function renderOtArchList(){
+  const box = document.getElementById("ot-arch-list");
+  const years = otArchYears();
+  if(!years.length){
+    box.innerHTML = '<div class="ot-arch-empty">暂无往年档案，可点右上角「＋ 新建年份」补录</div>';
+    return;
+  }
+  let html = "";
+  years.forEach(y=>{
+    const s = otYearOtTx(y);
+    const remain = Math.round((s.totalOt - s.totalTx)*100)/100;
+    const open = _otArchOpen.has(y);
+    const tip = y+"年：累计加班 "+otFmt(s.totalOt)+"h，已使用调休 "+otFmt(s.totalTx)+"h，"+
+      (remain>=0?"已作废结余 ":"超用 ")+otFmt(Math.abs(remain))+"h；点击查看/补录明细";
+    const otSorted = [...s.ot].sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+    const txSorted = [...s.tx].sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+    let detail = '<div class="ot-arch-sub">加班明细</div>';
+    detail += otSorted.length ? otSorted.map(r=>
+      '<div class="ot-arch-row"><span class="ot-pop-dot" style="background:#F0A040"></span>'+
+      escHtml(r.date)+' · 加班 '+otFmt(r.hours)+'h'+(r.note?' — '+escHtml(r.note):'')+
+      '<button class="ot-pop-del" onclick="delOt(\''+r.id+'\')">删</button></div>').join("")
+      : '<div class="ot-arch-empty">暂无加班明细</div>';
+    detail += '<div class="ot-arch-sub">调休明细</div>';
+    detail += txSorted.length ? txSorted.map(r=>
+      '<div class="ot-arch-row"><span class="ot-pop-dot" style="background:#3CA882"></span>'+
+      escHtml(r.date)+' · 调休 '+otFmt(r.hours)+'h'+(r.note?' — '+escHtml(r.note):'')+
+      '<button class="ot-pop-del" onclick="delTx(\''+r.id+'\')">删</button></div>').join("")
+      : '<div class="ot-arch-empty">暂无调休明细</div>';
+    detail += '<div class="ot-arch-acts">'+
+      '<button onclick="openOtAdd(null,'+y+')">＋ 补录加班</button>'+
+      '<button onclick="openTxAdd(null,'+y+')">＋ 补录调休</button></div>';
+
+    html += '<div class="ot-arch-item'+(open?' open':'')+'" data-year="'+y+'">'+
+      '<div class="ot-arch-sum" title="'+escHtml(tip)+'" onclick="toggleOtArch('+y+')">'+
+        '<span class="ot-arch-yr">'+y+'年</span>'+
+        '<span class="ot-arch-nums">'+
+          '<span class="c-orange">加班 <b>'+otFmt(s.totalOt)+'h</b></span>'+
+          '<span class="c-green">调休 <b>'+otFmt(s.totalTx)+'h</b></span>'+
+          '<span class="c-purple">'+(remain>=0?'作废结余 ':'超用 ')+'<b>'+otFmt(Math.abs(remain))+'h</b></span>'+
+        '</span>'+
+        '<span class="ot-arch-toggle">'+(open?'▴ 收起':'▾ 明细')+'</span>'+
+      '</div>'+
+      '<div class="ot-arch-detail">'+detail+'</div>'+
+    '</div>';
+  });
+  box.innerHTML = html;
+}
+
+function toggleOtArch(y){
+  if(_otArchOpen.has(y)) _otArchOpen.delete(y); else _otArchOpen.add(y);
+  renderOtArchList();
+}
+
+function openOtArchYear(){
+  const inp = document.getElementById("ot-arch-year-input");
+  inp.min = "2000"; inp.max = String(otCurYear()-1);
+  inp.value = String(otCurYear()-1);
+  document.getElementById("ot-arch-year-modal").classList.add("open");
+}
+function closeOtArchYear(){ document.getElementById("ot-arch-year-modal").classList.remove("open"); }
+function saveOtArchYear(){
+  const y = parseInt(document.getElementById("ot-arch-year-input").value,10);
+  const cur = otCurYear();
+  if(!y || y < 2000 || y >= cur){ alert("请输入 2000 年 ~ "+(cur-1)+" 年之间的年份"); return; }
+  if(otArchYears().includes(y)){ alert(y+" 年档案已存在"); return; }
+  const arr = getOtArchYears(); arr.push(y);
+  saveOtArchYears(arr);
+  _otArchOpen.add(y);
+  closeOtArchYear();
+  renderOtPanel();
+  showToast(y+" 年档案已新建");
 }
 
 async function delR(id){
